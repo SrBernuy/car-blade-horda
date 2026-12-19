@@ -2,6 +2,7 @@
 <h1 align="center">Car Blade: Horda</h1>
 <p align="center">Un survivor en pixel art donde, cuando la horda te rodea, te subes al coche.</p>
 <p align="center"><b>Android</b> · <b>iPhone y iPad</b> · <b>Navegador</b></p>
+<p align="center"><a href="https://srbernuy.github.io/car-blade-horda/"><b>▶ Jugar en el navegador</b></a></p>
 <p align="center">© 2026 SrBernuy · <a href="LICENCIA.md">Libre para uso no comercial</a></p>
 
 ![Partida en el Bosque Maldito](docs/capturas/juego.gif)
@@ -66,7 +67,7 @@ El diseño técnico, con la API de cada módulo, está en [docs/DISENO.md](docs/
 
 El APK y el IPA ya compilados están en [Releases](../../releases).
 
-**Navegador.** Abre `www/index.html`. Teclado: WASD para moverte, espacio para esquivar y E para el coche.
+**Navegador.** Juega en [srbernuy.github.io/car-blade-horda](https://srbernuy.github.io/car-blade-horda/), también desde el móvil: en iPhone, Safari → Compartir → **Añadir a pantalla de inicio** para tenerlo como una app. En local, abre `www/index.html`. Teclado: WASD para moverte, espacio para esquivar y E para el coche.
 
 **Android.** Necesita el SDK de Android (plataforma 34 y build-tools 35.0.1), un JDK y Python. Desde Windows:
 
