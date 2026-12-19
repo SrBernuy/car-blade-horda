@@ -1,3 +1,4 @@
+/* Car Blade: Horda · © 2026 SrBernuy (github.com/SrBernuy) · PolyForm Noncommercial 1.0.0, ver LICENSE */
 /* ENEMIGOS: IA de los 30 enemigos, director de oleadas, 10 jefes con patrones, disparos y zonas de peligro */
 (function (CB) {
 'use strict';

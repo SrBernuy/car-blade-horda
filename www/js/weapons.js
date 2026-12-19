@@ -1,3 +1,4 @@
+/* Car Blade: Horda · © 2026 SrBernuy (github.com/SrBernuy) · PolyForm Noncommercial 1.0.0, ver LICENSE */
 /* ARMAS - comportamiento propio de las 27 armas y sus evoluciones, pasivos, recalculo de estadisticas, elecciones de nivel y cofres.
    Contrato: CB.weapons{add,levelUp,evolve,canEvolve,update,drawUnder,drawOver,zone,strike}, CB.passives.add, CB.recalc, CB.levelChoices, CB.applyChoice, CB.openChest.
    Se asume que ctx llega ya trasladado a coordenadas de mundo (ctx.translate(-cam)). */

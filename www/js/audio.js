@@ -1,3 +1,4 @@
+/* Car Blade: Horda · © 2026 SrBernuy (github.com/SrBernuy) · PolyForm Noncommercial 1.0.0, ver LICENSE */
 /* AUDIO: efectos y musica chiptune sintetizados con WebAudio.
    CB.sfx(nombre, {n, vol, f})   CB.music(nombre|null)   CB.audio.layer(0..3)   CB.audio.refresh() */
 (function (CB) {

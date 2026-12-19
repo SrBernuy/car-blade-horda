@@ -1,3 +1,4 @@
+/* Car Blade: Horda · © 2026 SrBernuy (github.com/SrBernuy) · PolyForm Noncommercial 1.0.0, ver LICENSE */
 /* CORE: bus, entrada, atlas/dibujo, bucle de partida, jugador, dano, recogibles, particulas, render.
    CB.tick(dt) es logica pura (sin DOM ni canvas): se puede simular desde node/CDP. */
 window.CB = window.CB || {};

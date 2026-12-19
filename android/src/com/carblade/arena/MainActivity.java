@@ -1,3 +1,4 @@
+// © 2026 SrBernuy (github.com/SrBernuy) · PolyForm Noncommercial 1.0.0, ver LICENSE
 package com.carblade.arena;
 
 import android.app.Activity;

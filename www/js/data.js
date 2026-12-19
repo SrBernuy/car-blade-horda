@@ -1,3 +1,4 @@
+/* Car Blade: Horda · © 2026 SrBernuy (github.com/SrBernuy) · PolyForm Noncommercial 1.0.0, ver LICENSE */
 /* DATOS DEL JUEGO - fuente unica de verdad. Todo id aqui es tambien el nombre de su sprite. */
 window.CB = window.CB || {};
 (function (CB) {

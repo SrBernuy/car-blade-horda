@@ -1,3 +1,4 @@
+/* Car Blade: Horda · © 2026 SrBernuy (github.com/SrBernuy) · PolyForm Noncommercial 1.0.0, ver LICENSE */
 /* UI: menus, HUD y paneles DOM.
    Iconos de interfaz usados (u_*): ver lista en el informe. */
 (function (CB) {
@@ -250,7 +251,7 @@ function buildMenu(el) {
   [['u_habilidades', 'Habilidades', 'skills'], ['u_armeria', 'Armería', 'armory'], ['u_garaje', 'Garaje', 'garage'], ['u_personajes', 'Personajes', 'chars'], ['u_logros', 'Logros', 'ach'], ['u_ajustes', 'Ajustes', 'settings']]
     .forEach(a => grid.appendChild(btn([ico(a[0], 1), sp('', a[1])], () => show(a[2]), 'mnb')));
   add(right, [jug, grid]);
-  add(el, [left, right, h('div', 'ver', 'v' + CB.VERSION)]);
+  add(el, [left, right, h('div', 'ver', 'v' + CB.VERSION + ' · © 2026 SrBernuy')]);
   CB.music && CB.music('menu');
 }
 
@@ -648,7 +649,7 @@ function buildSettings(el) {
     }, true);
   }, 'red');
   add(grid, [sec('Datos'), h('div', 'srow wide', [h('span', 'sl', 'Eliminar todo el progreso guardado'), del])]);
-  add(grid, [sec('Créditos'), h('div', 'cred wide dim', ['Car Blade: Horda v' + CB.VERSION + '. Arte pixelado con herramientas propias en Blender, fuente de píxel propia y audio sintetizado con WebAudio. ',
+  add(grid, [sec('Créditos'), h('div', 'cred wide dim', ['Car Blade: Horda v' + CB.VERSION + ', © 2026 SrBernuy (github.com/SrBernuy). Juego libre para uso no comercial: PolyForm Noncommercial 1.0.0 (código) y CC BY-NC-SA 4.0 (arte). Arte pixelado con herramientas propias en Blender, fuente de píxel propia y audio sintetizado con WebAudio. ',
     'Diseños de armas inspirados en packs CC0 de OpenGameArt.org. Gracias a sus autores.'])]);
   add(body, grid); add(el, [header('Ajustes'), body]);
 }

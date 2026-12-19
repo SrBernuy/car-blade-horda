@@ -1,3 +1,4 @@
+/* Car Blade: Horda · © 2026 SrBernuy (github.com/SrBernuy) · PolyForm Noncommercial 1.0.0, ver LICENSE */
 /* EVENTOS ESPECIALES: 12 eventos con mecanica propia, flecha de objetivo, premios y planificador (~cada 75 s).
    API: CB.events.start(id) / update(dt) / draw(ctx,'under'|'over') / buy(i) / bless(id) / onPickup(k) */
 (function (CB) {

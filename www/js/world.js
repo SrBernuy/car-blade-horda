@@ -1,3 +1,4 @@
+/* Car Blade: Horda · © 2026 SrBernuy (github.com/SrBernuy) · PolyForm Noncommercial 1.0.0, ver LICENSE */
 /* MUNDO: trozos deterministas con obstaculos y decoracion, colision circular, fondo, ambiente, eclipse */
 (function (CB) {
 'use strict';

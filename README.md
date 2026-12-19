@@ -2,10 +2,11 @@
 <h1 align="center">Car Blade: Horda</h1>
 <p align="center">Un survivor en pixel art donde, cuando la horda te rodea, te subes al coche.</p>
 <p align="center"><b>Android</b> · <b>iPhone y iPad</b> · <b>Navegador</b></p>
+<p align="center">© 2026 SrBernuy · <a href="LICENCIA.md">Libre para uso no comercial</a></p>
 
 ![Partida en el Bosque Maldito](docs/capturas/juego.gif)
 
-Car Blade: Horda es mi juego de acción para móvil, en la línea de *Vampire Survivors*. Te mueves con un dedo, las armas atacan solas y en cada nivel eliges una mejora. Lo que lo hace distinto es el **turbo**: cada baja lo carga y, al llenarse, aparece tu coche de combate y pasas de huir de la horda a atropellarla.
+Car Blade: Horda es un juego de acción que he creado yo para móvil, en la línea de *Vampire Survivors*. Te mueves con un dedo, las armas atacan solas y en cada nivel eliges una mejora. Lo que lo hace distinto es el **turbo**: cada baja lo carga y, al llenarse, aparece tu coche de combate y pasas de huir de la horda a atropellarla.
 
 ## Qué tiene
 
@@ -105,3 +106,12 @@ Las pruebas usan Chrome instalado en su ruta habitual de Windows y Node 20 o pos
 ## Créditos
 
 Los diseños de armas se inspiran en packs de dominio público (CC0) de OpenGameArt: [Idylwild's Arsenal](https://opengameart.org/content/idylwilds-arsenal), [Futuristic Guns](https://opengameart.org/content/futuristic-guns-weapons-and-items) y [Eradication Wars](https://opengameart.org/node/179619). Ningún sprite está copiado de ellos.
+
+## Licencia
+
+© 2026 SrBernuy. Puedes jugar, estudiar, modificar y compartir el juego **siempre que no sea con fines comerciales** y mantengas el aviso de autoría.
+
+- **Código:** [PolyForm Noncommercial 1.0.0](LICENSE)
+- **Arte y textos:** [CC BY-NC-SA 4.0](LICENSE-ARTE.txt)
+
+Qué está permitido y qué no, en español: [LICENCIA.md](LICENCIA.md). Para un uso comercial, pide permiso.

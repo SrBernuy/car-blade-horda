@@ -1,3 +1,4 @@
+/* Car Blade: Horda · © 2026 SrBernuy (github.com/SrBernuy) · PolyForm Noncommercial 1.0.0, ver LICENSE */
 /* MODOS DE JUEGO: historia, carrera, diario, sinfin, jefes, defensa, caos, cristal. Mutaciones (CB.MUTATIONS).
    CB.modes[id] = { start(run), update(dt), draw(ctx), hud() -> {txt,val 0..1}, onKill(e) } */
 (function (CB) {

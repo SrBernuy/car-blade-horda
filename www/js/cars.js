@@ -1,3 +1,4 @@
+/* Car Blade: Horda · © 2026 SrBernuy (github.com/SrBernuy) · PolyForm Noncommercial 1.0.0, ver LICENSE */
 /* COCHES: turbo -> coche de combate. Conduccion con derrape, atropello, 8 habilidades, flags del arbol Motor.
    API: CB.cars.activate(free) / deactivate() / update(dt) / draw(ctx) / addCharge(v) / drawUnder(ctx) / drawOver(ctx) */
 (function (CB) {

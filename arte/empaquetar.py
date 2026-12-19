@@ -73,7 +73,7 @@ def main():
         while h2<hh: h2*=2
         im.crop((0,0,PAGE,min(PAGE,h2))).save(IMG+'atlas%d.png'%i,optimize=True); wh.append([PAGE,min(PAGE,h2)]); names.append('img/atlas%d.png'%i)
     with open(JS,'w',encoding='utf8') as o:
-        o.write('/* GENERADO por arte/empaquetar.py - no editar */\nwindow.CB=window.CB||{};\nCB.ATLAS='+json.dumps(dict(img=names,wh=wh,f=f,n=n),separators=(',',':'))+';\n')
+        o.write('/* Car Blade: Horda · © 2026 SrBernuy (github.com/SrBernuy) · arte CC BY-NC-SA 4.0, ver LICENSE-ARTE.txt */\n/* GENERADO por arte/empaquetar.py - no editar */\nwindow.CB=window.CB||{};\nCB.ATLAS='+json.dumps(dict(img=names,wh=wh,f=f,n=n),separators=(',',':'))+';\n')
     for b in glob.glob(D+'/fondos/bg_*.png'): shutil.copy(b,IMG+os.path.basename(b))
     req=contrato(); falta=[k for k in req if k not in n]
     print('atlas: %d paginas, %d frames, %d sprites'%(len(pages),len(f),len(n)))

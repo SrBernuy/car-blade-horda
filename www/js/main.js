@@ -1,3 +1,4 @@
+/* Car Blade: Horda · © 2026 SrBernuy (github.com/SrBernuy) · PolyForm Noncommercial 1.0.0, ver LICENSE */
 /* MAIN: arranque, bucle, resolucion, pausa al ocultar */
 (function (CB) {
 'use strict';

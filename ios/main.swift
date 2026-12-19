@@ -1,3 +1,4 @@
+// © 2026 SrBernuy (github.com/SrBernuy) · PolyForm Noncommercial 1.0.0, ver LICENSE
 // Car Blade: Horda - app de iOS. Muestra www/ en un WKWebView a pantalla completa.
 // El juego se sirve con un esquema propio (juego://app/) para que el guardado tenga un origen estable.
 import AVFoundation

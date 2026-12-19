@@ -1,3 +1,4 @@
+/* Car Blade: Horda · © 2026 SrBernuy (github.com/SrBernuy) · PolyForm Noncommercial 1.0.0, ver LICENSE */
 /* META: guardado, progreso permanente, compras, desbloqueos, logros. */
 (function (CB) {
 'use strict';
