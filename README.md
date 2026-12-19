@@ -63,6 +63,8 @@ El diseño técnico, con la API de cada módulo, está en [docs/DISENO.md](docs/
 
 ## Jugar y compilar
 
+El APK y el IPA ya compilados están en [Releases](../../releases).
+
 **Navegador.** Abre `www/index.html`. Teclado: WASD para moverte, espacio para esquivar y E para el coche.
 
 **Android.** Necesita el SDK de Android (plataforma 34 y build-tools 35.0.1), un JDK y Python. Desde Windows:
@@ -95,7 +97,7 @@ Las pruebas usan Chrome instalado en su ruta habitual de Windows y Node 20 o pos
 ## Estado
 
 - [x] Juego completo en Android, probado en emulador
-- [x] App de iPhone y iPad
+- [x] App de iPhone y iPad, probada en simulador
 - [ ] Medir el rendimiento en móviles de gama baja
 - [ ] Equilibrar Pesadilla e Infierno
 - [ ] Publicar en tiendas

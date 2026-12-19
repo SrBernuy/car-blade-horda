@@ -2,6 +2,8 @@
 
 App nativa en Swift (`main.swift`) que muestra la carpeta `www` a pantalla completa. Requiere iOS 14 o posterior.
 
+![La partida en un iPhone con Dynamic Island](../docs/capturas/iphone.png)
+
 Además de abrir el juego, la app:
 - fija la pantalla en horizontal y retrasa los gestos del borde para que no interrumpan la partida;
 - convierte la vibración del juego en respuesta háptica;
