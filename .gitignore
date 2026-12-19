@@ -1,0 +1,19 @@
+# compilaciones
+android/build/
+android/salida/
+ios/salida/
+*.apk
+*.ipa
+*.idsig
+# claves de firma: nunca al repositorio
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+# intermedios del taller de arte y de las pruebas
+arte/raw/
+arte/_*.png
+herramientas/tmp*/
+herramientas/*.png
+herramientas/sim/last.json
+__pycache__/
