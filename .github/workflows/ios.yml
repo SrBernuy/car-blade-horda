@@ -11,10 +11,10 @@ jobs:
     runs-on: macos-15
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Compilar IPA
         run: bash ios/construir.sh iphone
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: CarBladeHorda-ipa
           path: ios/salida/CarBladeHorda.ipa
@@ -23,17 +23,17 @@ jobs:
         run: |
           set -x
           bash ios/construir.sh simulador
-          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone')][-1])")
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;d=json.load(sys.stdin)['devices'];print([x['udid'] for k in sorted(d) if 'iOS' in k for x in d[k] if x['name'].startswith('iPhone') and x['name'].endswith('Pro')][-1])")
           xcrun simctl boot "$ID"; xcrun simctl bootstatus "$ID" -b
           xcrun simctl install "$ID" ios/salida/sim/CarBladeHorda.app
           mkdir -p capturas
           xcrun simctl launch "$ID" com.carblade.arena; sleep 25
           xcrun simctl io "$ID" screenshot capturas/menu.png
           xcrun simctl terminate "$ID" com.carblade.arena
-          SIMCTL_CHILD_JUEGO_QUERY="run=2,historia,normal,kai,muscle" xcrun simctl launch "$ID" com.carblade.arena; sleep 35
-          xcrun simctl io "$ID" screenshot capturas/partida.png
+          SIMCTL_CHILD_JUEGO_QUERY="run=0,historia,normal,kai,muscle" xcrun simctl launch "$ID" com.carblade.arena
+          for i in 1 2 3; do sleep 7; xcrun simctl io "$ID" screenshot capturas/partida$i.png; done
           xcrun simctl spawn "$ID" log show --last 3m --style compact --predicate 'process == "CarBladeHorda"' | grep -E "JUEGO_ERROR|crash" | tee capturas/errores.txt || true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         if: always()
         with:
           name: capturas

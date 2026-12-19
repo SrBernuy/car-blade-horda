@@ -86,7 +86,7 @@
 .mn-r { width: min(340px, 46%); display: flex; flex-direction: column; justify-content: center; gap: 8px; flex: none; }
 .mn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
 .mnb { justify-content: flex-start; padding: 0 8px; min-width: 0; }
-.ver { position: absolute; left: 12px; bottom: 4px; color: #6a6078; font-size: 15px; }
+.ver { position: absolute; right: calc(12px + env(safe-area-inset-right)); bottom: 4px; color: #6a6078; font-size: 15px; }
 
 /* jugar */
 .pl-l { flex: 0 0 40%; } .pl-r { flex: 1; justify-content: space-between; }
