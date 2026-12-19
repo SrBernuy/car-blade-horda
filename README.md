@@ -76,7 +76,7 @@ powershell -ExecutionPolicy Bypass -File android/build.ps1
 
 El APK queda en `android/salida/CarBladeHorda.apk`.
 
-**iPhone y iPad.** Se compila en macOS con Xcode, o en GitHub Actions si no tienes un Mac. Los pasos para compilarlo e instalarlo desde Windows están en [ios/README.md](ios/README.md).
+**iPhone y iPad.** Para instalarlo desde Windows en 5 minutos: [INSTALAR-IPHONE.md](INSTALAR-IPHONE.md). Para compilarlo, en macOS con Xcode o en GitHub Actions: [ios/README.md](ios/README.md).
 
 ## Pruebas
 
