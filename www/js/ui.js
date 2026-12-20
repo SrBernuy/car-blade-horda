@@ -241,7 +241,8 @@ function buildMenu(el) {
   const left = h('div', 'mn-l');
   const logo = h('div', 'logo', [h('b', 'l1', 'CAR BLADE'), h('b', 'l2', 'HORDA')]);
   const info = h('div', 'mn-info');
-  add(info, [h('div', 'chip coins big', [coinIco(1.25), sp('coins-val', '0')]),
+  const slotChip = btn('PARTIDA ' + (M.slot() + 1) + ' ▸', () => show('settings'), 'sm slotchip');
+  add(info, [slotChip, h('div', 'chip coins big', [coinIco(1.25), sp('coins-val', '0')]),
     h('div', 'dim', 'Mundos superados: ' + M.worldsCleared() + '/' + CB.WORLDS.length),
     S().admin ? h('div', 'adm', 'MODO ADMIN') : null]);
   add(left, [logo, info]);
@@ -626,7 +627,12 @@ function buildSettings(el) {
   const ctrl = h('div', 'srow', [h('span', 'sl', 'Tamaño de controles')]), cb = h('div', 'chips');
   [['P', .8], ['M', 1], ['G', 1.25], ['XG', 1.5]].forEach(a => { const b = h('div', 'btn sm', a[0]); b.dataset.v = a[1]; tap(b, () => { s.ctrl = a[1]; M.touch(); pt(); }); cb.appendChild(b); });
   const pt = () => cb.querySelectorAll('.btn').forEach(b => b.classList.toggle('sel', +b.dataset.v === s.ctrl)); pt(); ctrl.appendChild(cb);
-  add(grid, [sec('Sonido'), slider('music', 'Música'), slider('sfx', 'Efectos'), sec('Juego'), toggle('vibr', 'Vibración'), toggle('shake', 'Temblor de cámara'), toggle('dmgnum', 'Números de daño'), ctrl]);
+  const JOY = [['din', 'Dinámico', 'El joystick aparece donde pones el dedo.'], ['est', 'Estático', 'Joystick fijo abajo a la izquierda.'], ['fle', 'Flechas', 'Cruceta de 8 direcciones abajo a la izquierda.']];
+  const joy = h('div', 'srow wide', [h('span', 'sl', 'Movimiento en el móvil')]), jb = h('div', 'chips'), jd = h('div', 'jdesc dim');
+  JOY.forEach(a => { const b = h('div', 'btn sm', a[1]); b.dataset.v = a[0]; tap(b, () => { s.joy = a[0]; M.touch(); pj(); }); jb.appendChild(b); });
+  const pj = () => { const cur = s.joy || 'din'; jb.querySelectorAll('.btn').forEach(b => b.classList.toggle('sel', b.dataset.v === cur)); jd.textContent = (JOY.find(a => a[0] === cur) || JOY[0])[2]; }; pj();
+  add(joy, [jb, jd]);
+  add(grid, [sec('Sonido'), slider('music', 'Música'), slider('sfx', 'Efectos'), sec('Juego'), toggle('vibr', 'Vibración'), toggle('shake', 'Temblor de cámara'), toggle('dmgnum', 'Números de daño'), ctrl, sec('Controles'), joy]);
   // codigo
   const code = h('div', 'pnl codebox wide'), msg = h('div', 'cmsg');
   const inp = h('input', 'ui-hit'); inp.type = 'text'; inp.placeholder = 'Escribe tu código'; inp.autocomplete = 'off'; inp.autocapitalize = 'none'; inp.spellcheck = false; inp.maxLength = 24;
@@ -642,13 +648,23 @@ function buildSettings(el) {
     S().admin ? h('div', 'row', [h('span', 'adm', 'MODO ADMIN ACTIVO'), btn('Desactivar', () => { M.setAdmin(false); sfx('back'); show('settings', false); }, 'sm')]) : null]);
   grid.appendChild(code);
   // datos
-  let n = 0;
-  const del = btn('BORRAR PARTIDA', () => {
-    confirmBox('¿Borrar la partida?', 'Se perderán monedas, habilidades, armas, coches y logros.', 'Continuar', () => {
-      confirmBox('Última confirmación', 'Esto NO se puede deshacer. ¿Borrar TODO el progreso?', 'BORRAR TODO', () => { M.reset(); sfx('lose'); toast({ icon: 'u_candado', title: 'Partida borrada', txt: 'Empiezas de cero' }); show('menu', 'reset'); }, true);
-    }, true);
-  }, 'red');
-  add(grid, [sec('Datos'), h('div', 'srow wide', [h('span', 'sl', 'Eliminar todo el progreso guardado'), del])]);
+  const slots = h('div', 'slots wide');
+  for (let i = 0; i < M.SLOTS; i++) {
+    const inf = M.slotInfo(i), act = i === M.slot(), nm = 'PARTIDA ' + (i + 1);
+    const txt = !inf || inf.empty ? 'Vacía' : (inf.admin ? 'Admin' : fmt(inf.coins) + ' monedas') + ' · ' + inf.worlds + '/' + CB.WORLDS.length + ' mundos · ' + M.fmtTime(inf.time);
+    const use = act ? h('span', 'grn', 'EN USO') : btn(!inf || inf.empty ? 'EMPEZAR' : 'CARGAR', () => {
+      M.useSlot(i); sfx('unlock'); refreshCoins(); toast({ icon: 'u_jugar', title: nm, txt: !inf || inf.empty ? 'Partida nueva' : 'Partida cargada' }); show('menu', 'reset');
+    }, 'sm pri');
+    const del = inf && !inf.empty ? btn('Borrar', () => {
+      confirmBox('¿Borrar la ' + nm.toLowerCase() + '?', 'Se perderán sus monedas, habilidades, armas, coches y logros. Las otras partidas no se tocan.', 'Continuar', () => {
+        confirmBox('Última confirmación', 'Esto NO se puede deshacer. ¿Borrar la ' + nm.toLowerCase() + '?', 'BORRAR', () => {
+          M.deleteSlot(i); sfx('lose'); toast({ icon: 'u_candado', title: nm + ' borrada', txt: act ? 'Empiezas de cero' : 'Ranura libre' }); act ? show('menu', 'reset') : show('settings', false);
+        }, true);
+      }, true);
+    }, 'sm red') : null;
+    slots.appendChild(h('div', 'svs' + (act ? ' sel' : ''), [h('div', 'slt', [h('b', '', nm), h('span', 'dim', txt)]), h('div', 'row', [use, del])]));
+  }
+  add(grid, [sec('Partidas guardadas'), slots]);
   add(grid, [sec('Créditos'), h('div', 'cred wide dim', ['Car Blade: Horda v' + CB.VERSION + ', © 2026 SrBernuy (github.com/SrBernuy). Juego libre para uso no comercial: PolyForm Noncommercial 1.0.0 (código) y CC BY-NC-SA 4.0 (arte). Arte pixelado con herramientas propias en Blender, fuente de píxel propia y audio sintetizado con WebAudio. ',
     'Diseños de armas inspirados en packs CC0 de OpenGameArt.org. Gracias a sus autores.'])]);
   add(body, grid); add(el, [header('Ajustes'), body]);
@@ -690,10 +706,24 @@ function hudBuild() {
     ['pointerup', 'pointercancel', 'pointerleave'].forEach(e => b.addEventListener(e, up));
   };
   hold(dash, 'dash'); hold(car, 'car');
+  /* cruceta (modo Flechas): 8 direcciones, se puede deslizar el dedo sin levantarlo */
+  const pad = h('div', 'h-pad ui-hit', [h('i', 'pu'), h('i', 'pr'), h('i', 'pd'), h('i', 'pl'), h('i', 'pc')]);
+  let pid = null;
+  const mark = (x, y) => { pad.children[0].classList.toggle('on', y < -.3); pad.children[1].classList.toggle('on', x > .3); pad.children[2].classList.toggle('on', y > .3); pad.children[3].classList.toggle('on', x < -.3); };
+  const padSet = (x, y) => { CB.setPad && CB.setPad(x, y); mark(x, y); };
+  const padUpd = ev => {
+    const r = pad.getBoundingClientRect(), dx = ev.clientX - (r.left + r.width / 2), dy = ev.clientY - (r.top + r.height / 2);
+    if (Math.hypot(dx, dy) < r.width * .1) { padSet(0, 0); return; }
+    const o = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * Math.PI / 4;
+    padSet(Math.round(Math.cos(o) * 1000) / 1000, Math.round(Math.sin(o) * 1000) / 1000);
+  };
+  pad.addEventListener('pointerdown', ev => { ev.preventDefault(); pid = ev.pointerId; try { pad.setPointerCapture(pid); } catch (e) { } padUpd(ev); });
+  pad.addEventListener('pointermove', ev => { if (ev.pointerId === pid) padUpd(ev); });
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(e => pad.addEventListener(e, ev => { if (ev.pointerId === pid) { pid = null; padSet(0, 0); } }));
   const arrow = h('div', 'h-arrow', [ico('u_flecha', 1.5)]);
   const banner = h('div', 'h-banner', [h('b'), h('span')]);
   const tut = h('div', 'h-tut', [ico('u_flecha', 1), h('span')]);
-  add(hud, [xp, tl, tc, tr, dash, car, arrow, banner, tut]);
+  add(hud, [xp, tl, tc, tr, pad, dash, car, arrow, banner, tut]);
   root.appendChild(hud);
   Object.assign(el$, { xp: xp.firstChild, lv: xp.lastChild, hpf: hp.querySelector('.hpbar i'), ht: hp.querySelector('.ht'), ws: wslots, ps: pslots, time, mode, mt: mode.querySelector('.mt'), mf: mode.querySelector('.bar i'),
     boss, bn: boss.querySelector('.bn'), bf: boss.querySelector('.bossbar i'), evb, et: evb.querySelector('.et'), ef: evb.querySelector('.bar i'), cv: coins.querySelector('.cv'), kv: kills.querySelector('.kv'), combo, cn: combo.querySelector('.cn'), cf: combo.querySelector('.cbar i'),
@@ -702,7 +732,7 @@ function hudBuild() {
 let endShown = false, luOpen = false, luQueue = 0, panelBusy = false, curPanel = null;
 const panelQ = [];
 function hudShow(cfg) {
-  const st = S().settings; hud.style.setProperty('--ctrl', st.ctrl || 1);
+  const st = S().settings; hud.style.setProperty('--ctrl', st.ctrl || 1); hud.classList.toggle('pad', st.joy === 'fle'); hud.classList.toggle('jfix', st.joy === 'est'); CB.setPad && CB.setPad(0, 0);
   hud.style.display = 'block'; root.classList.add('inrun'); H.last = {}; H.dashMax = .001; H.tut = 0; H.tutT = 0; H.seenT = 0; H.seenRun = {};
   H.tutOn = !S().tutorial; el$.tut.classList.remove('on'); el$.banner.classList.remove('on');
   endShown = false; luOpen = false; luQueue = 0; panelBusy = false; panelQ.length = 0;
@@ -722,7 +752,7 @@ function drawSlots(box, arr, kind) {
   }
 }
 const TUT = [
-  { t: 'Arrastra el dedo por la pantalla para moverte.', min: 3, ok: r => r.p && (r.p.moving || (CB.input && (CB.input.x || CB.input.y))), max: 12 },
+  { get t() { const j = S().settings.joy; return j === 'fle' ? 'Usa las flechas de abajo a la izquierda para moverte.' : j === 'est' ? 'Usa el joystick de abajo a la izquierda para moverte.' : 'Arrastra el dedo por la pantalla para moverte.'; }, min: 3, ok: r => r.p && (r.p.moving || (CB.input && (CB.input.x || CB.input.y))), max: 12 },
   { t: 'Tus armas atacan solas. Elimina enemigos y recoge gemas para subir de nivel.', min: 4, ok: r => r.kills >= 5, max: 20 },
   { t: 'Matar llena el TURBO. Cuando el botón COCHE brille, púlsalo y arrasa con todo.', min: 4, ok: r => r.car && (r.car.active || r.car.charge >= 1), max: 45 },
   { t: 'Pulsa ESQUIVA para escapar del peligro: eres invulnerable un instante.', min: 4, ok: r => r.p && r.p.dash && r.p.dash.cd > 0, max: 14 }

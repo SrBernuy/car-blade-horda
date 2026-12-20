@@ -2,7 +2,12 @@
 /* META: guardado, progreso permanente, compras, desbloqueos, logros. */
 (function (CB) {
 'use strict';
-const KEY = 'cbh_save_v1';
+/* 3 ranuras de partida: la 1 usa la clave de siempre (las partidas de la v2.0 siguen ahi) */
+const KEY0 = 'cbh_save_v1', SLOT_KEY = 'cbh_slot', SLOTS = 3;
+const keyOf = i => i === 0 ? KEY0 : KEY0 + '_' + (i + 1);
+let slot = 0;
+try { slot = Math.min(SLOTS - 1, Math.max(0, parseInt(localStorage.getItem(SLOT_KEY), 10) || 0)); } catch (e) { }
+function readSlot(i) { try { const r = localStorage.getItem(keyOf(i)); return r ? JSON.parse(r) : null; } catch (e) { return null; } }
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 
 /* ---------- ajuste de economia (monedas por partida) ---------- */
@@ -17,7 +22,7 @@ function defaults() {
     mastery: {}, cleared: {}, records: {}, ach: {},
     st: { runs: 0, wins: 0, deaths: 0, kills: 0, elites: 0, bosses: 0, time: 0, coins: 0, maxLevel: 0, maxCombo: 0, chests: 0, evos: 0, events: 0, cars: 0, bestTime: 0, modesWon: {}, diffsWon: {} },
     seen: {}, killed: {}, bossSeen: {}, bossKilled: {},
-    settings: { music: .7, sfx: .8, vibr: true, shake: true, dmgnum: true, ctrl: 1 }
+    settings: { music: .7, sfx: .8, vibr: true, shake: true, dmgnum: true, ctrl: 1, joy: 'din' }
   };
 }
 function merge(dst, src) {
@@ -29,10 +34,8 @@ function merge(dst, src) {
 }
 function load() {
   const d = defaults();
-  try {
-    const raw = localStorage.getItem(KEY);
-    if (raw) merge(d, JSON.parse(raw));
-  } catch (e) { }
+  const raw = readSlot(slot);
+  if (raw) merge(d, raw);
   // migraciones futuras: d.v
   d.v = 1;
   return d;
@@ -43,7 +46,7 @@ const S = () => CB.save;
 
 const M = CB.meta = {};
 M.save = function () {
-  try { localStorage.setItem(KEY, JSON.stringify(CB.save)); dirty = false; } catch (e) { }
+  try { localStorage.setItem(keyOf(slot), JSON.stringify(CB.save)); dirty = false; } catch (e) { }
 };
 M.touch = function () { dirty = true; };
 setInterval(function () { if (dirty) M.save(); }, 8000);
@@ -410,8 +413,30 @@ M.setAdmin = function (b) { S().admin = !!b; M.save(); };
 
 M.reset = function () {
   const set = S().settings;
-  try { localStorage.removeItem(KEY); } catch (e) { }
+  try { localStorage.removeItem(keyOf(slot)); } catch (e) { }
   CB.save = defaults(); CB.save.settings = set; dirty = true; M.save();
+};
+
+/* ---------- ranuras de partida ---------- */
+M.SLOTS = SLOTS;
+M.slot = () => slot;
+M.slotInfo = function (i) {
+  const d = i === slot ? CB.save : readSlot(i); if (!d) return null;
+  let w = 0; for (const k in d.cleared || {}) if (d.cleared[k]) w++;
+  const st = d.st || {};
+  return { coins: d.coins || 0, worlds: w, time: st.time || 0, runs: st.runs || 0, admin: !!d.admin, empty: !(st.runs || d.coins || d.admin) };
+};
+/* cambia de ranura; los ajustes (sonido, controles) se quedan como estan */
+M.useSlot = function (i) {
+  i = Math.min(SLOTS - 1, Math.max(0, i | 0)); if (i === slot) return false;
+  M.save(); const set = S().settings;
+  slot = i; try { localStorage.setItem(SLOT_KEY, String(i)); } catch (e) { }
+  CB.save = load(); CB.save.settings = set;
+  M.checkAch(true); M.save(); return true;
+};
+M.deleteSlot = function (i) {
+  if (i === slot) { M.reset(); return; }
+  try { localStorage.removeItem(keyOf(i)); } catch (e) { }
 };
 
 /* progreso de una partida: marcar que se ha completado el tutorial */

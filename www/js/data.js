@@ -2,7 +2,7 @@
 /* DATOS DEL JUEGO - fuente unica de verdad. Todo id aqui es tambien el nombre de su sprite. */
 window.CB = window.CB || {};
 (function (CB) {
-CB.VERSION = '2.0';
+CB.VERSION = '2.1';
 /* ---------- ESTADISTICAS: todo aditivo; 0.10 = +10% salvo STAT_FLAT (numeros) ---------- */
 CB.STATS = { maxHp:'Vida', regen:'Regeneración/s', armor:'Armadura', speed:'Velocidad', dmg:'Daño', area:'Área', haste:'Cadencia', projSpeed:'Vel. proyectil', duration:'Duración', amount:'Proyectiles', crit:'Prob. crítico', critDmg:'Daño crítico', pickup:'Imán', luck:'Suerte', xp:'Experiencia', coins:'Monedas', lifesteal:'Robo de vida', dodge:'Esquivar', thorns:'Espinas', bossDmg:'Daño a jefes', eliteDmg:'Daño a élites', carGain:'Carga de turbo', carDur:'Duración coche', carDmg:'Daño del coche', revives:'Resurrecciones', rerolls:'Relanzar', banishes:'Desterrar', skips:'Saltar', startLevel:'Nivel inicial', dashCd:'Recarga de esquiva', curse:'Maldición' };
 CB.STAT_FLAT = { maxHp:1, regen:1, armor:1, amount:1, revives:1, rerolls:1, banishes:1, skips:1, startLevel:1, thorns:1 };

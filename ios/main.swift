@@ -5,7 +5,8 @@ import AVFoundation
 import UIKit
 import WebKit
 
-let claveGuardado = "cbh_save_v1"
+/// Todo lo que el juego guarda empieza por este prefijo (3 ranuras de partida + ranura en uso).
+let prefijoGuardado = "cbh_"
 
 final class Servidor: NSObject, WKURLSchemeHandler {
     private let raiz = Bundle.main.resourceURL!.appendingPathComponent("www").standardizedFileURL
@@ -45,15 +46,18 @@ final class Juego: UIViewController, WKScriptMessageHandler, WKNavigationDelegat
     /// Antes de cargar el juego: recupera la copia de la partida si iOS ha vaciado el almacenamiento web,
     /// duplica cada guardado en la app y hace que navigator.vibrate use el motor haptico.
     private func puente() -> String {
-        let copia = UserDefaults.standard.string(forKey: claveGuardado) ?? ""
-        let json = String(data: try! JSONEncoder().encode([copia]), encoding: .utf8)!
+        var copias: [String: String] = [:]
+        for (k, v) in UserDefaults.standard.dictionaryRepresentation() where k.hasPrefix(prefijoGuardado) {
+            if let texto = v as? String { copias[k] = texto }
+        }
+        let json = String(data: try! JSONEncoder().encode(copias), encoding: .utf8)!
         return """
         (function(){
-          var K='\(claveGuardado)', copia=\(json)[0], app=window.webkit.messageHandlers.app;
-          try{ if(copia && !localStorage.getItem(K)) localStorage.setItem(K,copia); }catch(e){}
+          var P='\(prefijoGuardado)', copias=\(json), app=window.webkit.messageHandlers.app;
+          try{ for(var k in copias){ if(copias[k] && !localStorage.getItem(k)) localStorage.setItem(k,copias[k]); } }catch(e){}
           var set=Storage.prototype.setItem, del=Storage.prototype.removeItem;
-          Storage.prototype.setItem=function(k,v){ set.call(this,k,v); if(k===K) app.postMessage({guardar:String(v)}); };
-          Storage.prototype.removeItem=function(k){ del.call(this,k); if(k===K) app.postMessage({guardar:''}); };
+          Storage.prototype.setItem=function(k,v){ set.call(this,k,v); if(String(k).indexOf(P)===0) app.postMessage({clave:String(k),guardar:String(v)}); };
+          Storage.prototype.removeItem=function(k){ del.call(this,k); if(String(k).indexOf(P)===0) app.postMessage({clave:String(k),guardar:''}); };
           navigator.vibrate=function(p){ var t=Array.isArray(p)?Math.max.apply(null,p):p; app.postMessage({vibrar:+t||0}); return true; };
           window.addEventListener('error',function(e){ app.postMessage({error:e.message+' @'+e.filename+':'+e.lineno}); });
         })();
@@ -99,8 +103,8 @@ final class Juego: UIViewController, WKScriptMessageHandler, WKNavigationDelegat
 
     func userContentController(_ c: WKUserContentController, didReceive mensaje: WKScriptMessage) {
         guard let datos = mensaje.body as? [String: Any] else { return }
-        if let partida = datos["guardar"] as? String {
-            if partida.isEmpty { UserDefaults.standard.removeObject(forKey: claveGuardado) } else { UserDefaults.standard.set(partida, forKey: claveGuardado) }
+        if let partida = datos["guardar"] as? String, let clave = datos["clave"] as? String, clave.hasPrefix(prefijoGuardado) {
+            if partida.isEmpty { UserDefaults.standard.removeObject(forKey: clave) } else { UserDefaults.standard.set(partida, forKey: clave) }
         }
         if let ms = datos["vibrar"] as? Double, ms > 0 { (ms > 45 ? golpeFuerte : golpeSuave).impactOccurred() }
         if let error = datos["error"] as? String { NSLog("JUEGO_ERROR %@", error) }

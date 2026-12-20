@@ -131,11 +131,21 @@ CB.icon = function (name, scale) {
 /* ------------------------------------------------------------ entrada */
 var inp = CB.input = { x: 0, y: 0, car: false, dash: false };
 var kb = { l: 0, r: 0, u: 0, d: 0 };
-var js = { id: null, active: false, ox: 0, oy: 0, cx: 0, cy: 0, sc: 1, R: 52, lx: 0, ly: 0, mag: 0 };
+var js = { id: null, active: false, fixed: false, ox: 0, oy: 0, cx: 0, cy: 0, sc: 1, R: 52, lx: 0, ly: 0, mag: 0 };
+var dpad = { x: 0, y: 0, on: false };
 CB.joy = js;
+/* modo de control tactil: 'din' (aparece donde tocas), 'est' (fijo abajo a la izquierda), 'fle' (cruceta del HUD) */
+function joyMode() { var st = CB.save && CB.save.settings; return (st && st.joy) || 'din'; }
+function ctrlSize() { var st = CB.save && CB.save.settings; return (st && st.ctrl) || 1; }
+function joyGeom(rc) {
+  var R = max(40, min(70, rc.height * .14)) * ctrlSize();
+  return { R: R, ox: rc.left + max(R * 1.6, rc.width * .04 + R * 1.25), oy: rc.bottom - R * 1.55 };
+}
+CB.setPad = function (x, y) { dpad.x = x || 0; dpad.y = y || 0; dpad.on = !!(dpad.x || dpad.y); recomputeInput(); };
 function recomputeInput() {
   var x, y;
   if (js.active) { x = js.lx; y = js.ly; }
+  else if (dpad.on) { x = dpad.x; y = dpad.y; }
   else { x = kb.r - kb.l; y = kb.d - kb.u; var m = sqrt(x * x + y * y); if (m > 1) { x /= m; y /= m; } }
   inp.x = x; inp.y = y;
 }
@@ -144,15 +154,24 @@ function isUi(t) {
   return !!(ui && t && t !== ui && t.nodeType === 1 && ui.contains(t));
 }
 function joyStart(id, cx, cy) {
-  var cv = CB.canvas; if (!cv) return;
-  var rc = cv.getBoundingClientRect(); js.sc = CB.VW / (rc.width || CB.VW);
-  js.id = id; js.active = true; js.ox = cx; js.oy = cy; js.cx = cx; js.cy = cy; js.R = max(40, min(70, rc.height * .14));
+  var cv = CB.canvas; if (!cv) return false;
+  var mode = joyMode(); if (mode === 'fle' && id !== 'm') return false;
+  var rc = cv.getBoundingClientRect(), g = joyGeom(rc); js.sc = CB.VW / (rc.width || CB.VW);
+  js.fixed = mode === 'est';
+  if (js.fixed && cx > rc.left + rc.width * .5) return false; /* el fijo solo responde en la mitad izquierda */
+  js.id = id; js.active = true; js.cx = cx; js.cy = cy; js.R = g.R;
+  if (js.fixed) { js.ox = g.ox; js.oy = g.oy; } else { js.ox = cx; js.oy = cy; }
   js.rl = rc.left; js.rt = rc.top; js.lx = js.ly = 0; js.mag = 0;
-  recomputeInput();
+  if (js.fixed) joyMove(cx, cy); else recomputeInput();
+  return true;
 }
 function joyMove(cx, cy) {
   var dx = cx - js.ox, dy = cy - js.oy, m = sqrt(dx * dx + dy * dy);
-  if (m > js.R) { var k = (m - js.R) / m; js.ox += dx * k; js.oy += dy * k; dx = cx - js.ox; dy = cy - js.oy; m = js.R; }
+  if (m > js.R) {
+    if (js.fixed) { dx *= js.R / m; dy *= js.R / m; }
+    else { var k = (m - js.R) / m; js.ox += dx * k; js.oy += dy * k; dx = cx - js.ox; dy = cy - js.oy; }
+    m = js.R;
+  }
   js.cx = cx; js.cy = cy;
   var n = m / js.R; if (n < .12) { js.lx = js.ly = 0; js.mag = 0; }
   else { n = (n - .12) / .88; if (n > 1) n = 1; var d = sqrt(dx * dx + dy * dy) || 1; js.lx = dx / d * n; js.ly = dy / d * n; js.mag = n; }
@@ -167,8 +186,7 @@ CB.bindInput = function () {
     for (var i = 0; i < e.changedTouches.length; i++) {
       var t = e.changedTouches[i];
       if (js.active || !CB.run || CB.run.paused || isUi(t.target)) continue;
-      joyStart(t.identifier, t.clientX, t.clientY);
-      if (e.cancelable) e.preventDefault();
+      if (joyStart(t.identifier, t.clientX, t.clientY) && e.cancelable) e.preventDefault();
     }
   }, opt);
   window.addEventListener('touchmove', function (e) {
@@ -197,7 +215,7 @@ CB.bindInput = function () {
 };
 
 /* ------------------------------------------------------------ pausa */
-CB.pause = function (b) { var R = CB.run; if (!R) return; R.paused = b !== false; if (R.paused) { if (js.active) joyEnd(); } };
+CB.pause = function (b) { var R = CB.run; if (!R) return; R.paused = b !== false; if (R.paused) { if (js.active) joyEnd(); dpad.x = dpad.y = 0; dpad.on = false; recomputeInput(); } };
 
 /* ------------------------------------------------------------ cuadricula espacial de enemigos */
 var GC = 32, GW = 56, head = new Int32Array(GW * GW), gnext = new Int32Array(1024), glist = [], gcount = 0, gx0 = 0, gy0 = 0;
@@ -976,8 +994,16 @@ function drawPlayer(ctx, R) {
   }
 }
 CB.drawPlayer = drawPlayer;
+var TOUCH = typeof window !== 'undefined' && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
 function drawJoy(ctx) {
-  if (!js.active) return;
+  if (!js.active) {
+    /* joystick fijo en reposo: se ve siempre para saber donde poner el dedo */
+    if (joyMode() !== 'est' || !TOUCH || !CB.canvas || (CB.run && (CB.run.paused || CB.run.over))) return;
+    var rc = CB.canvas.getBoundingClientRect(), g = joyGeom(rc), k = CB.VW / (rc.width || CB.VW), bx = (g.ox - rc.left) * k, by = (g.oy - rc.top) * k, br = g.R * k;
+    ctx.globalAlpha = .2; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(bx, by, br, 0, TAU); ctx.stroke();
+    ctx.fillStyle = '#fff'; ctx.globalAlpha = .07; ctx.fill(); ctx.globalAlpha = .3; ctx.beginPath(); ctx.arc(bx, by, br * .38, 0, TAU); ctx.fill(); ctx.globalAlpha = 1;
+    return;
+  }
   var s = js.sc, rl = js.rl || 0, rt = js.rt || 0, ox = (js.ox - rl) * s, oy = (js.oy - rt) * s, cx = (js.cx - rl) * s, cy = (js.cy - rt) * s, R = js.R * s;
   var m = sqrt((cx - ox) * (cx - ox) + (cy - oy) * (cy - oy)); if (m > R) { cx = ox + (cx - ox) / m * R; cy = oy + (cy - oy) / m * R; }
   ctx.globalAlpha = .28; ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(ox, oy, R, 0, TAU); ctx.stroke();

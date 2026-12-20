@@ -21,6 +21,8 @@ Car Blade: Horda es un juego de acción que he creado yo para móvil, en la lín
 | **8 modos** | Historia, Carrera Mortal, Sin Fin, Asalto a Jefes, Defensa, Caos, Cristal y Desafío Diario |
 | **12 eventos** | Eclipse, meteoritos, estampida, mercader errante, cofre maldito… |
 | **Progresión** | 4 árboles con 60 habilidades, forja, garaje, 69 logros y 3 dificultades |
+| **3 partidas guardadas** | Cada una con su progreso; se cambian desde Ajustes |
+| **Controles táctiles** | Joystick dinámico, joystick fijo o cruceta de flechas, en 4 tamaños |
 
 La campaña está pensada para unas 10 horas, de forma aproximada.
 
@@ -100,6 +102,7 @@ Las pruebas usan Chrome instalado en su ruta habitual de Windows y Node 20 o pos
 
 - [x] Juego completo en Android, probado en emulador
 - [x] App de iPhone y iPad, probada en simulador
+- [x] v2.1: 3 ranuras de guardado y modos de control (dinámico, fijo, flechas)
 - [ ] Medir el rendimiento en móviles de gama baja
 - [ ] Equilibrar Pesadilla e Infierno
 - [ ] Publicar en tiendas
